@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>SFWL Maintenance ERP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b3187">
+<meta name="description" content="SUN FASHION WEAR LTD — Maintenance ERP">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SFWL MTS ERP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #ffffff; overflow: hidden;
+    font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; background: #fff; }
+
+  /* শুরুর লোগো-পাতা (অ্যাপ লোড হওয়া পর্যন্ত) */
+  #splash { position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; z-index: 10; transition: opacity .35s ease; }
+  #splash.gone { opacity: 0; pointer-events: none; }
+  #splash img { width: 132px; height: 132px; }
+  #splash .nm { color: #2b3187; font-weight: 700; font-size: 20px; letter-spacing: .3px; text-align: center; padding: 0 20px; }
+  #splash .ld { width: 34px; height: 34px; border: 3px solid #dfe1f2; border-top-color: #2b3187; border-radius: 50%; animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  /* ইন্টারনেট নেই */
+  #offline { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; z-index: 20; text-align: center; padding: 24px; box-sizing: border-box; }
+  #offline.on { display: flex; }
+  #offline img { width: 96px; height: 96px; opacity: .9; }
+  #offline h2 { margin: 4px 0 0; color: #2b3187; font-size: 20px; }
+  #offline p { margin: 0; color: #555; font-size: 15px; }
+
+  .btn { appearance: none; border: 0; border-radius: 10px; background: #2b3187; color: #fff; font: inherit; font-weight: 600;
+    font-size: 15px; padding: 11px 20px; cursor: pointer; }
+  .btn.ghost { background: transparent; color: #2b3187; border: 1.5px solid #2b3187; }
+
+  /* ইনস্টল বার — শুধু ব্রাউজারে খোলা থাকলে দেখায়, ইনস্টল করা অ্যাপে দেখায় না */
+  #inst { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30; display: none;
+    background: #fff; border: 1.5px solid #2b3187; border-radius: 14px; box-shadow: 0 8px 26px rgba(20,24,80,.25);
+    padding: 12px 12px 12px 14px; gap: 12px; align-items: center; max-width: 520px; margin: 0 auto; box-sizing: border-box; }
+  #inst.on { display: flex; }
+  #inst img { width: 44px; height: 44px; border-radius: 10px; flex: 0 0 auto; }
+  #inst .tx { flex: 1 1 auto; min-width: 0; font-size: 14px; color: #222; line-height: 1.45; }
+  #inst .tx b { color: #2b3187; display: block; font-size: 15px; }
+  #inst .x { appearance: none; border: 0; background: transparent; font-size: 22px; line-height: 1; color: #777; padding: 4px 6px; cursor: pointer; }
+  .shr { display: inline-block; vertical-align: -3px; width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================
+     ⚙️ আপনার ওয়েব অ্যাপের লিংক (Apps Script → Deploy → /exec লিংক)
+     লিংক বদলাতে হলে শুধু নিচের এক লাইনে নতুন লিংক বসাবেন।
+     =================================================================== -->
+<script>
+  const APP_URL = 'https://script.google.com/macros/s/AKfycbw9RVTRxlooPLg913fc0fPThRmu_szGncH8ATLjl4V9F5xMPIncVSHYgmRkqWhpyftK/exec';
+</script>
+
+<div id="splash">
+  <img src="icons/icon-512.png" alt="">
+  <div class="nm">SFWL Maintenance ERP</div>
+  <div class="ld" aria-label="লোড হচ্ছে"></div>
+</div>
+
+<div id="offline" role="alert">
+  <img src="icons/icon-192.png" alt="">
+  <h2>ইন্টারনেট সংযোগ নেই</h2>
+  <p>মোবাইল ডাটা বা Wi-Fi চালু করে আবার চেষ্টা করুন।</p>
+  <button class="btn" type="button" onclick="startApp_()">আবার চেষ্টা করুন</button>
+</div>
+
+<iframe id="app" title="SFWL Maintenance ERP"
+  allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation; web-share"
+  allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+<div id="inst" role="dialog" aria-label="অ্যাপ ইনস্টল">
+  <img src="icons/icon-192.png" alt="">
+  <div class="tx" id="instTx"></div>
+  <button class="btn" type="button" id="instBtn" style="display:none">ইনস্টল</button>
+  <button class="x" type="button" aria-label="বন্ধ করুন" onclick="instHide_(true)">×</button>
+</div>
+
+<script>
+(function () {
+  const frame = document.getElementById('app');
+  const splash = document.getElementById('splash');
+  const offline = document.getElementById('offline');
+  let started = false, splashTimer = null;
+
+  function hideSplash_() { splash.classList.add('gone'); }
+
+  window.startApp_ = function () {
+    if (!navigator.onLine) { offline.classList.add('on'); hideSplash_(); return; }
+    offline.classList.remove('on');
+    if (!started) {
+      started = true;
+      frame.addEventListener('load', function () { setTimeout(hideSplash_, 250); });
+      splashTimer = setTimeout(hideSplash_, 15000);           // ধীর নেটেও ১৫ সেকেন্ড পর লোগো সরে যাবে
+      frame.src = APP_URL;
+    } else {
+      frame.src = APP_URL;                                     // আবার চেষ্টা — নতুন করে লোড
+    }
+  };
+
+  window.addEventListener('online', function () { if (offline.classList.contains('on')) window.startApp_(); });
+  window.addEventListener('offline', function () { /* চলতে থাকা কাজ নষ্ট না করতে শুধু পরেরবার খোলার সময় দেখানো হয় */ });
+
+  // ---------- ইনস্টল বার ----------
+  const inst = document.getElementById('inst'), instTx = document.getElementById('instTx'), instBtn = document.getElementById('instBtn');
+  const HIDE_KEY = 'sfwl_inst_hide_until';
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+
+  function hiddenByUser_() { try { return Number(localStorage.getItem(HIDE_KEY) || 0) > Date.now(); } catch (e) { return false; } }
+  window.instHide_ = function (byUser) {
+    inst.classList.remove('on');
+    if (byUser) { try { localStorage.setItem(HIDE_KEY, String(Date.now() + 7 * 24 * 3600 * 1000)); } catch (e) {} }   // বন্ধ করলে ৭ দিন আর দেখাবে না
+  };
+  function show_(html, withBtn) {
+    if (isStandalone || hiddenByUser_()) return;
+    instTx.innerHTML = html; instBtn.style.display = withBtn ? '' : 'none'; inst.classList.add('on');
+  }
+
+  // Android / কম্পিউটারের Chrome ও Edge: ইনস্টল বাটন
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    show_('<b>অ্যাপটি ইনস্টল করুন</b>ফোনের হোম স্ক্রিন থেকে সরাসরি খুলবে', true);
+  });
+  instBtn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; window.instHide_(false); });
+  });
+  window.addEventListener('appinstalled', function () { window.instHide_(false); });
+
+  // iPhone / iPad: Safari-র Share মেনু থেকে "Add to Home Screen"
+  if (isIOS && !isStandalone) {
+    const shareIco = '<svg class="shr" viewBox="0 0 24 24" fill="none" stroke="#2b3187" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+    setTimeout(function () {
+      show_('<b>iPhone-এ ইনস্টল করুন</b>Safari-র নিচে ' + shareIco + ' Share চাপুন → <b style="display:inline">Add to Home Screen</b> → Add', false);
+    }, 2500);
+  }
+
+  // service worker (অ্যাপ ইনস্টল ও দ্রুত খোলার জন্য)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  window.startApp_();
+})();
+</script>
+</body>
+</html>
